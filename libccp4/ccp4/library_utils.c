@@ -139,8 +139,16 @@ int ccp4_utils_setenv (char *str)
     defined (__osf__) || defined (__FreeBSD__) || defined (linux) || \
     defined (_WIN32) || defined __linux__
   /* putenv is the POSIX.1, draft 3 proposed mechanism */
-#if !(defined(__hpux) && defined(__HP_cc))
-  int putenv ();
+  /* ccp4_sysdep.h defines _POSIX_SOURCE, which stops glibc's <stdlib.h>
+     declaring putenv, so it has to be declared here.  Spell out the
+     prototype: an empty parameter list means "takes no arguments" in C23
+     (the default from GCC 15 onwards), not "unspecified arguments".
+
+     Not on Windows, where <stdlib.h> declares putenv itself, as
+     int putenv (const char *), and _POSIX_SOURCE does not hide it.  A
+     second declaration with a different parameter type would conflict. */
+#if !(defined(__hpux) && defined(__HP_cc)) && !defined(_WIN32)
+  int putenv (char *);
 #endif
   char *param;
 

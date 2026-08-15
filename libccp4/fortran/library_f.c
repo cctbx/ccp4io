@@ -268,6 +268,29 @@ FORTRAN_SUBR ( CUNLINK, cunlink,
 /* <miscellaneous routines>=                                                */
 #ifndef VMS                     /* we'll use the Fortran version in VMS*/
 #ifndef _MSC_VER
+
+/* CCPAL1 calls the supplied routine with 2*n arguments, alternating
+   (int *, void *).  Before C23 the parameter could be declared with an empty
+   parameter list, meaning "unspecified arguments", and then called with any
+   number of them.  C23 -- the default from GCC 15 onwards -- redefines "()"
+   as "(void)", so the exact prototype has to be given at each call site
+   instead.  These macros spell out one argument list per supported arity,
+   each built from the previous one, and cast the incoming pointer to it;
+   that is what the old declaration did implicitly. */
+#define CCPAL1_ARGS1   int *, void *
+#define CCPAL1_ARGS2   CCPAL1_ARGS1,  int *, void *
+#define CCPAL1_ARGS3   CCPAL1_ARGS2,  int *, void *
+#define CCPAL1_ARGS4   CCPAL1_ARGS3,  int *, void *
+#define CCPAL1_ARGS5   CCPAL1_ARGS4,  int *, void *
+#define CCPAL1_ARGS6   CCPAL1_ARGS5,  int *, void *
+#define CCPAL1_ARGS7   CCPAL1_ARGS6,  int *, void *
+#define CCPAL1_ARGS8   CCPAL1_ARGS7,  int *, void *
+#define CCPAL1_ARGS9   CCPAL1_ARGS8,  int *, void *
+#define CCPAL1_ARGS10  CCPAL1_ARGS9,  int *, void *
+#define CCPAL1_ARGS11  CCPAL1_ARGS10, int *, void *
+#define CCPAL1_ARGS12  CCPAL1_ARGS11, int *, void *
+#define CCPAL1_CALL(n, fp) (* (void (*) (CCPAL1_ARGS##n)) (fp))
+
 FORTRAN_SUBR ( CCPAL1, ccpal1,
      (void (* routne) (), int *n, int type[], int length[]),
      (void (* routne) (), int *n, int type[], int length[]),
@@ -306,57 +329,57 @@ FORTRAN_SUBR ( CCPAL1, ccpal1,
   }
   switch (*n) {
   case 1:
-    (* routne) (leng[1], pointer[1]);
+    CCPAL1_CALL(1, routne) (leng[1], pointer[1]);
     break;
   case 2:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2]);
+    CCPAL1_CALL(2, routne) (leng[1], pointer[1], leng[2], pointer[2]);
     break;
   case 3:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(3, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3]);
     break;
   case 4:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(4, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4]);
     break;
   case 5:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(5, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5]);
     break;
   case 6:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(6, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6]);
     break;
   case 7:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(7, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7]);
     break;
   case 8:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(8, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7], leng[8], pointer[8]);
     break;
   case 9:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(9, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7], leng[8], pointer[8],
                 leng[9], pointer[9]);
     break;
   case 10:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(10, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7], leng[8], pointer[8],
                 leng[9], pointer[9], leng[10], pointer[10]);
     break;
   case 11:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(11, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7], leng[8], pointer[8],
@@ -364,7 +387,7 @@ FORTRAN_SUBR ( CCPAL1, ccpal1,
                 leng[11], pointer[11]);
     break;
   case 12:
-    (* routne) (leng[1], pointer[1], leng[2], pointer[2],
+    CCPAL1_CALL(12, routne) (leng[1], pointer[1], leng[2], pointer[2],
                 leng[3], pointer[3], leng[4], pointer[4],
                 leng[5], pointer[5], leng[6], pointer[6],
                 leng[7], pointer[7], leng[8], pointer[8],
@@ -375,6 +398,20 @@ FORTRAN_SUBR ( CCPAL1, ccpal1,
   for (i=0; i<*n; i++)
     free (pointer[i+1]);
 }
+
+#undef CCPAL1_ARGS1
+#undef CCPAL1_ARGS2
+#undef CCPAL1_ARGS3
+#undef CCPAL1_ARGS4
+#undef CCPAL1_ARGS5
+#undef CCPAL1_ARGS6
+#undef CCPAL1_ARGS7
+#undef CCPAL1_ARGS8
+#undef CCPAL1_ARGS9
+#undef CCPAL1_ARGS10
+#undef CCPAL1_ARGS11
+#undef CCPAL1_ARGS12
+#undef CCPAL1_CALL
 #endif /* VMS */
 #endif
 
