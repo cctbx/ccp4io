@@ -160,7 +160,8 @@ int ccp4_utils_setenv (char *str)
   /* note the necessary lack of free() */
 #else
   /* setenv is not POSIX, BSD might have to use `index' */
-  int setenv ();
+  /* as above, an empty parameter list would mean "takes no arguments" in C23 */
+  int setenv (const char *, const char *, int);
   char *param1,*param2;
 
   if ( (param1 = (char *) ccp4_utils_malloc( (strlen(str)+1)*sizeof(char) )) == NULL) {
